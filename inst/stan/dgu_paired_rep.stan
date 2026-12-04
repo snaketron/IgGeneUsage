@@ -17,14 +17,6 @@ functions {
       return (beta_binomial_rng(n, mu * phi, (1 - mu) * phi));
     }
   }
-  
-  real z_rng(real a, real b, real zi) {
-    if (bernoulli_rng(zi) == 1) {
-      return (0);
-    } else {
-      return(inv_logit(a+b));
-    }
-  }
 }
 
 data {
@@ -131,8 +123,17 @@ generated quantities {
         Yhat_rep_prop[j, i] = Yhat_rep[j,i]/Nr[i];
       }
     }
+    
+    // Generate condition-level proportions (population-level PPC)
+    // Average over individuals for each condition
     for(g in 1:N_condition) {
-      Yhat_condition_prop[g][j] = z_rng(alpha[j], beta_condition[g][j], 0);
+      real theta_cond_gene = 0;
+      for(ind in 1:N_individual) {
+        real theta_ind = inv_logit(alpha[j] + mu_individual[ind] + sigma_individual * z_beta_individual[ind][j] + beta_condition[g][j]);
+        theta_cond_gene += theta_ind;
+      }
+      theta_cond_gene = theta_cond_gene / N_individual;
+      Yhat_condition_prop[g][j] = theta_cond_gene;
     }
   }
   

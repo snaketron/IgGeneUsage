@@ -17,14 +17,6 @@ functions {
       return (beta_binomial_rng(n, mu * phi, (1 - mu) * phi));
     }
   }
-  
-  real z_rng(real a, real b, real zi) {
-    if (bernoulli_rng(zi) == 1) {
-      return (0);
-    } else {
-      return(inv_logit(a+b));
-    }
-  }
 }
 
 data {
@@ -137,7 +129,7 @@ generated quantities {
       }
     }
     for(g in 1:N_condition) {
-      Yhat_condition_prop[g][j] = z_rng(alpha[j], beta_condition[g][j], 0);
+      Yhat_condition_prop[g][j] = inv_logit(alpha[j]+[g][j]);
     }
   }
 
