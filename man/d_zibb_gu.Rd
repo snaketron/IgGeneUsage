@@ -1,5 +1,5 @@
-\name{d_zibb_3}
-\alias{d_zibb_3}
+\name{d_zibb_gu}
+\alias{d_zibb_gu}
 \docType{data}
 \title{Simulated Ig gene usage data}
 
@@ -7,20 +7,20 @@
 A small example dataset that has the following features:
 
   \itemize{
-    \item 3 conditions
-    \item 5 samples per condition
-    \item 8 Ig genes
+    \item 1 conditions
+    \item 5 individuals (samples)
+    \item 15 Ig genes
   }
 This dataset was simulated from zero-inflated beta-binomial (ZIBB) 
-distribution. Simulation code is available in inst/scripts/d_zibb_3.R
+distribution. Simulation code is available in inst/scripts/d_zibb_gu.R
 }
 
 \usage{
-data("d_zibb_3", package = "IgGeneUsage")
+data("d_zibb_gu", package = "IgGeneUsage")
 }
 
 \format{
-A data frame with columns:  
+A data frame with 4 columns:  
 \itemize{
   \item "individual_id"
   \item "condition"
@@ -30,10 +30,10 @@ A data frame with columns:
 This format is accepted by IgGeneUsage.
 }
 \source{
-Simulation code is provided in inst/scripts/d_zibb_3.R
+Simulation code is provided in inst/scripts/d_zibb_gu.R
 }
 \examples{
-data("d_zibb_3", package = "IgGeneUsage")
-head(d_zibb_3)
+data("d_zibb_gu", package = "IgGeneUsage")
+head(d_zibb_gu)
 }
-\keyword{d_zibb_3}
+\keyword{d_zibb_gu}

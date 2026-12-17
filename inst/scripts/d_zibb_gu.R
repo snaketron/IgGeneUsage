@@ -73,7 +73,7 @@ ysim_df$condition <- "C_1"
 ysim_df <- ysim_df[, c("individual_id", "condition", "gene_name", "gene_usage_count")]
 ysim_df$individual_id <- paste0("I_", as.character(ysim_df$individual_id))
 ysim_df$gene_name <- paste0("G_", as.character(ysim_df$gene_name))
-d_zibb_1 <- ysim_df
+d_zibb_gu <- ysim_df
 
 # save
-save(d_zibb_1, file = "data/d_zibb_1.RData", compress = TRUE)
+save(d_zibb_gu, file = "data/d_zibb_gu.RData", compress = TRUE)

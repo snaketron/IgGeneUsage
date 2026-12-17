@@ -17,6 +17,14 @@ functions {
       return (beta_binomial_rng(n, mu * phi, (1 - mu) * phi));
     }
   }
+  
+  real z_rng(real a, real b, real zi) {
+    if (bernoulli_rng(zi) == 1) {
+      return (0);
+    } else {
+      return(inv_logit(a+b));
+    }
+  }
 }
 
 data {
@@ -39,47 +47,48 @@ transformed data {
 parameters {
   real <lower=0> phi;
   real <lower=0, upper=1> kappa;
-  vector [N_gene] alpha;
-  real <lower=0> sigma_individual;
+  // real <lower=0> sigma_alpha_individual;
+  real <lower=0> sigma_beta_sample;
   vector <lower=0> [N_condition] sigma_condition;
+  array [N_sample] vector [N_gene] z_beta_sample;
+  // array [N_individual] vector [N_gene] z_alpha_individual;
   array [N_condition] vector [N_gene] z_beta_condition;
-  array [N_individual] vector [N_gene] z_beta_individual;
-  vector [N_individual] mu_individual;
+  // vector [N_gene] alpha;
+  array [N_individual] vector [N_gene] alpha_individual;
 }
 
 transformed parameters {
   array [N_sample] vector <lower=0, upper=1> [N_gene] theta;
-  array [N_individual] vector [N_gene] beta_individual;
   array [N_condition] vector [N_gene] beta_condition;
+  array [N_sample] vector [N_gene] beta_sample;
   
   for(j in 1:N_condition) {
     beta_condition[j] = 0 + sigma_condition[j] * z_beta_condition[j];
   }
-  
-  for(i in 1:N_individual) {
-    beta_individual[i] = mu_individual[i] + sigma_individual * z_beta_individual[i];
-  }
 
   for(i in 1:N_sample) {
-    theta[i] = inv_logit(alpha + beta_individual[individual_id[i]] + beta_condition[condition_id_of_sample[i]]);
+    beta_sample[i] = beta_condition[condition_id_of_sample[i]] + sigma_beta_sample * z_beta_sample[i];
+    theta[i] = inv_logit(alpha_individual[individual_id[i]] + beta_sample[i]);
   }
 }
 
 model {
+  target += cauchy_lpdf(sigma_beta_sample | 0.0, 1.0);
+  target += cauchy_lpdf(sigma_condition | 0.0, 1.0);
+  
+  for(i in 1:N_individual) {
+    target += normal_lpdf(alpha_individual[i] | -3.0, 3.0);
+  }
+  
   target += beta_lpdf(kappa | 1.0, 5.0);
   target += exponential_lpdf(phi | 0.01);
-  target += normal_lpdf(alpha | -3.0, 3.0);
-  for(i in 1:N_individual) {
-    target += normal_lpdf(mu_individual[i] | 0.0, 1.0);
-    target += std_normal_lpdf(z_beta_individual[i]);
-  }
+  
   for(j in 1:N_condition) {
     target += std_normal_lpdf(z_beta_condition[j]);
   }
-  target += cauchy_lpdf(sigma_condition | 0.0, 1.0);
-  target += cauchy_lpdf(sigma_individual | 0.0, 1.0);
   
   for(i in 1:N_sample) {
+    target += std_normal_lpdf(z_beta_sample[i]);
     for(j in 1:N_gene) {
       target += zibb_lpmf(Y[j,i] | N[i], theta[i][j], phi, kappa);
     }
@@ -117,20 +126,15 @@ generated quantities {
         Yhat_rep_prop[j, i] = Yhat_rep[j,i]/Nr[i];
       }
     }
-
-    // Generate condition-level proportions (population-level PPC)
-    // Average over individuals for each condition
-    for(g in 1:N_condition) {
-      real theta_cond_gene = 0;
-      for(ind in 1:N_individual) {
-        real theta_ind = inv_logit(alpha[j] + mu_individual[ind] + sigma_individual * z_beta_individual[ind][j] + beta_condition[g][j]);
-        theta_cond_gene += theta_ind;
+    
+    for(k in 1:N_condition) {
+      real sumc = 0;
+      for(g in 1:N_individual) {
+        sumc += z_rng(alpha_individual[g][j], beta_condition[k][j], 0);
       }
-      theta_cond_gene = theta_cond_gene / N_individual;
-      Yhat_condition_prop[g][j] = theta_cond_gene;
+      Yhat_condition_prop[k][j] = sumc/N_individual;
     }
   }
-
   
   // DGU analysis
   for(i in 1:(N_condition-1)) {

@@ -103,7 +103,7 @@ ysim_df$condition <- paste0("C_", ysim_df$condition)
 ysim_df$gene_name <- paste0("G_", ysim_df$gene_name)
 ysim_df$individual_id <- paste0("I_", ysim_df$individual_id)
 
-d_zibb_3 <- ysim_df
+d_zibb_dgu <- ysim_df
 
 # save
-save(d_zibb_3, file = "data/d_zibb_3.RData", compress = TRUE)
+save(d_zibb_dgu, file = "data/d_zibb_dgu.RData", compress = TRUE)

@@ -43,13 +43,8 @@ LOO <- function(ud,
     
     # here subset data
     temp_ud <- ud[ud$loo_id != rs[r], ]
-    if(udp$has_replicates) {
-      temp_ud <- temp_ud[, c("individual_id", "condition", "gene_name", 
-                             "gene_usage_count", "replicate")]
-    } else {
-      temp_ud <- temp_ud[, c("individual_id", "condition", "gene_name", 
-                             "gene_usage_count")]
-    }
+    temp_ud <- temp_ud[, c("individual_id", "condition", "gene_name", 
+                           "gene_usage_count")]
     
     # run DGU
     out <- DGU(ud = temp_ud,

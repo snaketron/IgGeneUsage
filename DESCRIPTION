@@ -1,7 +1,7 @@
 Package: IgGeneUsage
 Type: Package
 Title: Differential gene usage in immune repertoires
-Version: 1.29.1
+Version: 1.29.2
 Authors@R: 
     person(given = "Simo",  
            family = "Kitanovski",
@@ -49,6 +49,6 @@ biocViews: DifferentialExpression, Regression, Genetics, Bayesian,
     BiomedicalInformatics, ImmunoOncology, MathematicalBiology
 BugReports: https://github.com/snaketron/IgGeneUsage/issues
 URL: https://github.com/snaketron/IgGeneUsage
-RoxygenNote: 6.1.1
 VignetteBuilder: knitr
 Biarch: true
+Config/roxygen2/version: 8.1.0

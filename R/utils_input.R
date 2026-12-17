@@ -127,12 +127,9 @@ check_ud <- function(ud) {
   }
   
   cols <- c("individual_id", "condition", "gene_name", "gene_usage_count")
-  cols_r <- c("individual_id", "condition", "gene_name", "gene_usage_count", 
-              "replicate")
-  if(all(colnames(ud) %in% cols | colnames(ud) %in% cols_r) == FALSE) {
+  if(all(colnames(ud) %in% cols) == FALSE) {
     stop("ud must contain the following columns: 'individual_id',
-         'condition', 'gene_name' and 'gene_usage_count' and optionally 
-         'replicate'")
+         'condition', 'gene_name' and 'gene_usage_count'")
   }
   
   if(nrow(ud) <= 1) {
@@ -157,17 +154,6 @@ check_ud <- function(ud) {
     stop("column gene_usage_count must be numeric")
   }
   
-  if("replicate" %in% colnames(ud)) {
-    if(typeof(ud$replicate) != "character" & typeof(ud$replicate) != "numeric"){
-      stop("column replicate must be character or numeric")
-    }
-    
-    k <- ud[duplicated(ud[,c("individual_id","condition","replicate")])==FALSE,
-            c("individual_id","condition")]
-    if(all(table(apply(X = k, MARGIN = 1, FUN = paste0, collapse = '|'))==1)){
-      warning("one replicate available, no-replicates model used")
-    }
-  }
 }
 
 # Description:

@@ -56,14 +56,8 @@ get_ppc_rep <- function(glm,
     yhat$observed_prop[i] <- yhat$observed_count[i]/ud$N[yhat$R[i]]
   }
   
-  if(ud$has_replicates) {
-    t <- ud$proc_ud[, c("sample_id", "individual_id", "replicate_id", 
-                        "condition", "gene_name")]
-  } 
-  else {
-    t <- ud$proc_ud[, c("sample_id", "individual_id", 
-                        "condition", "gene_name")]
-  }
+  t <- ud$proc_ud[, c("sample_id", "individual_id", "condition", "gene_name")]
+  
   return(merge(x = yhat, y = t, by = c("sample_id", "gene_name"), all.x = TRUE))
 }
 
