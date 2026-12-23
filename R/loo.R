@@ -30,6 +30,11 @@ LOO <- function(ud,
   # unique repertoire names
   ud$loo_id <- ud$sample_id
   rs <- unique(ud$loo_id)
+  if(paired) {
+    # unique repertoire names
+    ud$loo_id <- ud$individual_id
+    rs <- unique(ud$loo_id)
+  }
   
   # extra-stop condition
   if(length(rs) <= 2) {
